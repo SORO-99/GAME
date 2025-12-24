@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catch the Love 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(to bottom, #ffdde1, #ee9ca7);
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    text-align: center;
+}
+
+h1 {
+    margin-top: 20px;
+    color: #b30059;
+}
+
+#score {
+    font-size: 20px;
+    color: #800040;
+}
+
+.heart {
+    position: absolute;
+    font-size: 32px;
+    cursor: pointer;
+    animation: fall 4s linear forwards;
+}
+
+@keyframes fall {
+    from { top: -40px; opacity: 1; }
+    to { top: 100vh; opacity: 0; }
+}
+
+.message {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    color: #cc0066;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+#startScreen, #endScreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(255,255,255,0.95);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#endScreen { display: none; }
+
+button {
+    margin-top: 20px;
+    padding: 12px 26px;
+    border: none;
+    background: #ff4d88;
+    color: white;
+    font-size: 16px;
+    border-radius: 25px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎧 MUSIC -->
+<audio id="bgMusic" loop>
+    <source src="Saiyara(A).mp3" type="audio/mpeg">
+</audio>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+    <h1>💖 Catch the Love 💖</h1>
+    <p>Only for my special girl 🌸</p>
+    <button onclick="startGame()">Start Game 🎶</button>
+</div>
+
+<h1>Catch the Love 💖</h1>
+<div id="score">Love Collected: 0</div>
+
+<!-- END SCREEN -->
+<div id="endScreen">
+    <h2>💝 You collected my entire heart 💝</h2>
+    <p>
+        Happy 20th Birthday Madamji 🎂<br>
+        Aaj ke din bas smile 😊<br>
+        No tears allowed 🤍
+    </p>
+    <button onclick="location.reload()">Play Again 💕</button>
+</div>
+
+<script>
+let score = 0;
+let gameInterval;
+let gameStarted = false;
+const gameDuration = 90 * 1000;
+
+const messages = [
+"Happy 20th Birthday Madamji 🎂",
+"Welcome to your 20s my sunshine ✨",
+"Tumhari smile meri strength hai 💖",
+"Aaj rona bilkul mana hai ❌😊",
+"Tum ho toh sab kuch easy lagta hai 🌸",
+"Distance kuch bhi ho, dil paas hai ❤️",
+"Main tumhara hoon, hamesha 🤍",
+"Tum meri favourite notification ho 📱",
+"Tumhare bina sab silent lagta hai 🥺",
+"Tum bahut strong ho, yaad rakhna 🌼",
+"Your smile = my happiness 😊",
+"Tum special ho, bahut zyada 💝",
+"Aaj ka din sirf tumhara hai 🎈",
+"Main har din tumhe choose karta hoon 💘",
+"Tum meri safest place ho 🫂",
+"Har heartbeat tumhara naam leti hai 💓",
+"Tum ho toh future bright lagta hai ✨",
+"Tumhari hasi meri weakness hai 😌",
+"20 years of pure magic 🌟",
+"Tum ho toh sab kuch complete hai 💞",
+"Aaj sirf pyaar milega 💗",
+"Tum meri sabse pyari kahani ho 📖",
+"Main hamesha tumhare side hoon 🫶",
+"Tum meri calm bhi ho aur chaos bhi 😄",
+"Tumhare saath har moment special hai 🌸",
+"Is birthday pe sirf smiles 🎂😊",
+"Tum deserve karti ho duniya 💎",
+"Mera dil tumhara permanent address hai 🏠❤️",
+"Tumhari aankhon mein sukoon hai 🥹",
+"Tum meri favourite feeling ho 💖",
+"Aaj ke din bas khush rehna 🤍",
+"Tum ho toh sab kuch worth it hai 💝",
+"Love you more than words 💕",
+"Tum meri forever ho ♾️",
+"Tumhari khushi meri priority hai 🌼"
+];
+
+// shuffle messages
+messages.sort(() => Math.random() - 0.5);
+
+// fallback messages (never repeat exact same line)
+const fallback = [
+"You are loved more than you know 💖",
+"Smile please 😊",
+"I’m always with you 🤍",
+"You are enough 🌸",
+"This moment is yours ✨"
+];
+
+function startGame() {
+    if (gameStarted) return;
+    gameStarted = true;
+
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("bgMusic").volume = 0.6;
+    document.getElementById("bgMusic").play().catch(()=>{});
+
+    gameInterval = setInterval(createHeart, 800);
+    setTimeout(endGame, gameDuration);
+}
+
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 90 + "vw";
+
+    heart.onclick = () => {
+        score++;
+        document.getElementById("score").innerText =
+            "Love Collected: " + score;
+        showMessage();
+        heart.remove();
+    };
+
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 4000);
+}
+
+function showMessage() {
+    let text;
+    if (messages.length > 0) {
+        text = messages.shift();
+    } else {
+        text = fallback[Math.floor(Math.random() * fallback.length)];
+    }
+
+    const msg = document.createElement("div");
+    msg.className = "message";
+    msg.innerText = text;
+    document.body.appendChild(msg);
+
+    setTimeout(() => msg.remove(), 1800);
+}
+
+function endGame() {
+    clearInterval(gameInterval);
+    document.getElementById("endScreen").style.display = "flex";
+}
+</script>
+
+</body>
+</html>
